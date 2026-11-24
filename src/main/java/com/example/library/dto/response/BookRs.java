@@ -1,20 +1,29 @@
 package com.example.library.dto.response;
 
-public class BookRs {
-    private Long id;
-    private String title;
-    private Integer year;
-    private AuthorRs author;
-    private LibraryRs library;
+import com.example.library.model.Book;
 
-    public Long getId() { return id; }
-    public void setId(Long id) { this.id = id; }
-    public String getTitle() { return title; }
-    public void setTitle(String title) { this.title = title; }
-    public Integer getYear() { return year; }
-    public void setYear(Integer year) { this.year = year; }
-    public AuthorRs getAuthor() { return author; }
-    public void setAuthor(AuthorRs author) { this.author = author; }
-    public LibraryRs getLibrary() { return library; }
-    public void setLibrary(LibraryRs library) { this.library = library; }
+import java.util.List;
+import java.util.stream.StreamSupport;
+
+public record BookRs(
+        Long id,
+        String title,
+        Integer year,
+        AuthorRs author,
+        LibraryRs library,
+        Long profileId) {
+
+    public static BookRs from(Book book) {
+        return new BookRs(
+                book.getId(),
+                book.getTitle(),
+                book.getYear(),
+                book.getAuthor() != null ? AuthorRs.from(book.getAuthor()) : null,
+                book.getLibrary() != null ? LibraryRs.from(book.getLibrary()) : null,
+                book.getProfile() != null ? book.getProfile().getId() : null
+        );
+    }
+    public static List<BookRs> fromList(Iterable<Book> entities) {
+        return StreamSupport.stream(entities.spliterator(), false).map(BookRs::from).toList();
+    }
 }

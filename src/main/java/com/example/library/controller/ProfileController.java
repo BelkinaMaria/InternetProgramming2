@@ -25,13 +25,13 @@ public class ProfileController {
     @GetMapping
     @Operation(summary = "Получить все профили.")
     public List<ProfileRs> getAll() {
-        return service.findAll();
+        return service.getAll();
     }
 
     @GetMapping("/{id}")
     @Operation(summary = "Получить профиль по id.")
     public ProfileRs getById(@PathVariable Long id) {
-        return service.findById(id);
+        return service.get(id);
     }
 
     @PostMapping

@@ -2,44 +2,43 @@ package com.example.library.service;
 
 import com.example.library.dto.request.LibraryRq;
 import com.example.library.dto.response.LibraryRs;
-import com.example.library.mapper.LibraryMapper;
 import com.example.library.model.Library;
 import com.example.library.repository.LibraryRepository;
+import jakarta.transaction.Transactional;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
 
 @Service
+@Transactional
 public class LibraryService {
     private final LibraryRepository repository;
-    private final LibraryMapper mapper;
 
-    public LibraryService(LibraryRepository repository, LibraryMapper mapper) {
+    public LibraryService(LibraryRepository repository) {
         this.repository = repository;
-        this.mapper = mapper;
     }
 
-    public List<LibraryRs> findAll() {
-        return mapper.toRsList(repository.findAll());
+    public List<LibraryRs> getAll() {
+        return LibraryRs.fromList(repository.findAll());
     }
 
-    public LibraryRs findById(Long id) {
+    public LibraryRs get(Long id) {
         Library library = repository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Библиотека не найдена!!!"));
-        return mapper.toRs(library);
+        return LibraryRs.from(library);
     }
 
     public LibraryRs create(LibraryRq rq) {
-        Library library = mapper.toEntity(rq);
-        return mapper.toRs(repository.save(library));
+        Library library = new Library(rq.name(), rq.address());
+        return LibraryRs.from(repository.save(library));
     }
 
     public LibraryRs update(Long id, LibraryRq rq) {
         Library library = repository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Библиотека не найдена!!!"));
-        library.setName(rq.getName());
-        library.setAddress(rq.getAddress());
-        return mapper.toRs(repository.save(library));
+        library.setName(rq.name());
+        library.setAddress(rq.address());
+        return LibraryRs.from(repository.save(library));
     }
 
     public void delete(Long id) {

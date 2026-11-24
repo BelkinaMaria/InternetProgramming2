@@ -25,13 +25,13 @@ public class AuthorController {
     @GetMapping
     @Operation(summary = "Получить всех авторов.")
     public List<AuthorRs> getAll() {
-        return service.findAll();
+        return service.getAll();
     }
 
     @GetMapping("/{id}")
     @Operation(summary = "Получить автора по id.")
     public AuthorRs getById(@PathVariable Long id) {
-        return service.findById(id);
+        return service.get(id);
     }
 
     @PostMapping

@@ -1,14 +1,15 @@
 package com.example.library.dto.response;
 
-public class LibraryRs {
-    private Long id;
-    private String name;
-    private String address;
+import com.example.library.model.Library;
 
-    public Long getId() { return id; }
-    public void setId(Long id) { this.id = id; }
-    public String getName() { return name; }
-    public void setName(String name) { this.name = name; }
-    public String getAddress() { return address; }
-    public void setAddress(String address) { this.address = address; }
+import java.util.List;
+import java.util.stream.StreamSupport;
+
+public record LibraryRs(Long id, String name, String address) {
+    public static LibraryRs from(Library library) {
+        return new LibraryRs(library.getId(), library.getName(), library.getAddress());
+    }
+    public static List<LibraryRs> fromList(Iterable<Library> entities) {
+        return StreamSupport.stream(entities.spliterator(), false).map(LibraryRs::from).toList();
+    }
 }

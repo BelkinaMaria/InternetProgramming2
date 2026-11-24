@@ -1,19 +1,23 @@
 package com.example.library.dto.response;
 
+import com.example.library.model.Profile;
+
 import java.util.List;
+import java.util.stream.StreamSupport;
 
-public class ProfileRs {
-    private Long id;
-    private String name;
-    private String email;
-    private List<BookRs> borrowedBooks;
+public record ProfileRs(
+        Long id,
+        String name,
+        String email,
+        List<BookRs> borrowedBooks) {
 
-    public Long getId() { return id; }
-    public void setId(Long id) { this.id = id; }
-    public String getName() { return name; }
-    public void setName(String name) { this.name = name; }
-    public String getEmail() { return email; }
-    public void setEmail(String email) { this.email = email; }
-    public List<BookRs> getBorrowedBooks() { return borrowedBooks; }
-    public void setBorrowedBooks(List<BookRs> borrowedBooks) { this.borrowedBooks = borrowedBooks; }
+    public static ProfileRs from(Profile profile) {
+        List<BookRs> books = profile.getBorrowedBooks() == null ? List.of() :
+                profile.getBorrowedBooks().stream().map(BookRs::from).toList();
+        return new ProfileRs(profile.getId(), profile.getName(), profile.getEmail(), books);
+    }
+
+    public static List<ProfileRs> fromList(Iterable<Profile> entities) {
+        return StreamSupport.stream(entities.spliterator(), false).map(ProfileRs::from).toList();
+    }
 }

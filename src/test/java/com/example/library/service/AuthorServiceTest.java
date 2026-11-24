@@ -2,70 +2,60 @@ package com.example.library.service;
 
 import com.example.library.dto.request.AuthorRq;
 import com.example.library.dto.response.AuthorRs;
-import com.example.library.mapper.AuthorMapper;
-import com.example.library.repository.AuthorRepository;
-import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.MethodOrderer;
+import org.junit.jupiter.api.Order;
 import org.junit.jupiter.api.Test;
-
-import java.util.List;
+import org.junit.jupiter.api.TestMethodOrder;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+@SpringBootTest
+@TestMethodOrder(MethodOrderer.OrderAnnotation.class)
 class AuthorServiceTest {
+
+    @Autowired
     private AuthorService service;
 
-    @BeforeEach
-    void setUp() {
-        AuthorRepository repository = new AuthorRepository();
-        AuthorMapper mapper = new AuthorMapper();
-        service = new AuthorService(repository, mapper);
-    }
-
     @Test
-    void findAll_ReturnsNotEmptyList() {
-        List<AuthorRs> authors = service.findAll();
-        assertFalse(authors.isEmpty());
-    }
-
-    @Test
-    void create_SavesAndReturnsAuthor() {
-        AuthorRq rq = new AuthorRq();
-        rq.setFirstName("Тест");
-        rq.setLastName("Тестов");
-        rq.setBirthYear(2000);
-
-        AuthorRs created = service.create(rq);
-        assertNotNull(created.getId());
-        assertEquals("Тест", created.getFirstName());
-    }
-
-    @Test
-    void update_ChangesFields() {
-        AuthorRq rq = new AuthorRq();
-        rq.setFirstName("Старое");
-        rq.setLastName("Имя");
-        rq.setBirthYear(1900);
+    @Order(1)
+    void createAndGetTest() {
+        AuthorRq rq = new AuthorRq("Лев", "Толстой", 1828);
         AuthorRs created = service.create(rq);
 
-        AuthorRq updateRq = new AuthorRq();
-        updateRq.setFirstName("Новое");
-        updateRq.setLastName("Имя");
-        updateRq.setBirthYear(2001);
+        assertNotNull(created.id());
+        assertEquals("Лев", created.firstName());
 
-        AuthorRs updated = service.update(created.getId(), updateRq);
-        assertEquals("Новое", updated.getFirstName());
-        assertEquals(2001, updated.getBirthYear());
+        AuthorRs fetched = service.get(created.id());
+        assertEquals(created.id(), fetched.id());
+        assertEquals("Толстой", fetched.lastName());
     }
 
     @Test
-    void delete_RemovesAuthor() {
-        AuthorRq rq = new AuthorRq();
-        rq.setFirstName("Удаляемый");
-        rq.setLastName("Автор");
-        rq.setBirthYear(1980);
-        AuthorRs created = service.create(rq);
+    @Order(2)
+    void getAllTest() {
+        assertFalse(service.getAll().isEmpty());
+    }
 
-        service.delete(created.getId());
-        assertThrows(RuntimeException.class, () -> service.findById(created.getId()));
+    @Test
+    @Order(3)
+    void updateTest() {
+        AuthorRs created = service.create(new AuthorRq("Иван", "Иванов", 1900));
+        AuthorRq updateRq = new AuthorRq("Пётр", "Петров", 1950);
+
+        AuthorRs updated = service.update(created.id(), updateRq);
+
+        assertEquals("Пётр", updated.firstName());
+        assertEquals(1950, updated.birthYear());
+    }
+
+    @Test
+    @Order(4)
+    void deleteTest() {
+        AuthorRs created = service.create(new AuthorRq("Удаляемый", "Автор", 2000));
+        service.delete(created.id());
+
+        assertThrows(RuntimeException.class, () -> service.get(created.id()));
     }
 }

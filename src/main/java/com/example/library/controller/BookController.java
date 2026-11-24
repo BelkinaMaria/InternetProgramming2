@@ -2,6 +2,7 @@ package com.example.library.controller;
 
 import com.example.library.dto.request.BookRq;
 import com.example.library.dto.response.BookRs;
+import com.example.library.dto.response.LibraryStatsRs;
 import com.example.library.service.BookService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -25,13 +26,13 @@ public class BookController {
     @GetMapping
     @Operation(summary = "Получить все книги.")
     public List<BookRs> getAll() {
-        return service.findAll();
+        return service.getAll();
     }
 
     @GetMapping("/{id}")
     @Operation(summary = "Получить книгу по id.")
     public BookRs getById(@PathVariable Long id) {
-        return service.findById(id);
+        return service.get(id);
     }
 
     @PostMapping
@@ -51,5 +52,11 @@ public class BookController {
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void delete(@PathVariable Long id) {
         service.delete(id);
+    }
+
+    @GetMapping("/stats")
+    @Operation(summary = "Получить статистику по библиотекам.")
+    public List<LibraryStatsRs> getStats() {
+        return service.getStatistics();
     }
 }

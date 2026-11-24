@@ -1,11 +1,7 @@
 package com.example.library.repository;
 
 import com.example.library.model.Profile;
-import org.springframework.stereotype.Repository;
+import org.springframework.data.jpa.repository.JpaRepository;
 
-@Repository
-public class ProfileRepository extends MapRepository<Profile> {
-    public ProfileRepository() {
-        save(new Profile("Иван Иванов", "ivan@example.com"));
-    }
+public interface ProfileRepository extends JpaRepository<Profile, Long> {
 }

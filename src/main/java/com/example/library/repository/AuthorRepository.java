@@ -1,13 +1,7 @@
 package com.example.library.repository;
 
 import com.example.library.model.Author;
-import org.springframework.stereotype.Repository;
+import org.springframework.data.jpa.repository.JpaRepository;
 
-@Repository
-public class AuthorRepository extends MapRepository<Author> {
-    public AuthorRepository() {
-        save(new Author("Лев", "Толстой", 1828));
-        save(new Author("Фёдор", "Достоевский", 1821));
-        save(new Author("Михаил", "Булгаков", 1891));
-    }
+public interface AuthorRepository extends JpaRepository<Author, Long> {
 }

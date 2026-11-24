@@ -25,13 +25,13 @@ public class LibraryController {
     @GetMapping
     @Operation(summary = "Получить все библиотеки.")
     public List<LibraryRs> getAll() {
-        return service.findAll();
+        return service.getAll();
     }
 
     @GetMapping("/{id}")
     @Operation(summary = "Получить библиотеку по id.")
     public LibraryRs getById(@PathVariable Long id) {
-        return service.findById(id);
+        return service.get(id);
     }
 
     @PostMapping

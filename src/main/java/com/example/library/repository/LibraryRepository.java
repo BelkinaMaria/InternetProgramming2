@@ -1,12 +1,7 @@
 package com.example.library.repository;
 
 import com.example.library.model.Library;
-import org.springframework.stereotype.Repository;
+import org.springframework.data.jpa.repository.JpaRepository;
 
-@Repository
-public class LibraryRepository extends MapRepository<Library> {
-    public LibraryRepository() {
-        save(new Library("Центральная", "ул. Ленина, 1"));
-        save(new Library("Научная", "ул. Мира, 15"));
-    }
+public interface LibraryRepository extends JpaRepository<Library, Long> {
 }

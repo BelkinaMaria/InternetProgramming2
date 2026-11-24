@@ -1,17 +1,15 @@
 package com.example.library.dto.response;
 
-public class AuthorRs {
-    private Long id;
-    private String firstName;
-    private String lastName;
-    private Integer birthYear;
+import com.example.library.model.Author;
 
-    public Long getId() { return id; }
-    public void setId(Long id) { this.id = id; }
-    public String getFirstName() { return firstName; }
-    public void setFirstName(String firstName) { this.firstName = firstName; }
-    public String getLastName() { return lastName; }
-    public void setLastName(String lastName) { this.lastName = lastName; }
-    public Integer getBirthYear() { return birthYear; }
-    public void setBirthYear(Integer birthYear) { this.birthYear = birthYear; }
+import java.util.List;
+import java.util.stream.StreamSupport;
+
+public record AuthorRs(Long id, String firstName, String lastName, Integer birthYear) {
+    public static AuthorRs from(Author author) {
+        return new AuthorRs(author.getId(), author.getFirstName(), author.getLastName(), author.getBirthYear());
+    }
+    public static List<AuthorRs> fromList(Iterable<Author> entities) {
+        return StreamSupport.stream(entities.spliterator(), false).map(AuthorRs::from).toList();
+    }
 }

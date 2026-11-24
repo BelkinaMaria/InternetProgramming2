@@ -1,87 +1,77 @@
 package com.example.library.service;
 
+import com.example.library.dto.request.AuthorRq;
+import com.example.library.dto.request.BookRq;
+import com.example.library.dto.request.LibraryRq;
 import com.example.library.dto.request.ProfileRq;
+import com.example.library.dto.response.AuthorRs;
+import com.example.library.dto.response.BookRs;
+import com.example.library.dto.response.LibraryRs;
 import com.example.library.dto.response.ProfileRs;
-import com.example.library.mapper.AuthorMapper;
-import com.example.library.mapper.BookMapper;
-import com.example.library.mapper.LibraryMapper;
-import com.example.library.mapper.ProfileMapper;
-import com.example.library.model.Book;
-import com.example.library.repository.BookRepository;
-import com.example.library.repository.ProfileRepository;
-import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.MethodOrderer;
+import org.junit.jupiter.api.Order;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.TestMethodOrder;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
 
-import java.util.Collections;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+@SpringBootTest
+@TestMethodOrder(MethodOrderer.OrderAnnotation.class)
 class ProfileServiceTest {
+
+    @Autowired
     private ProfileService service;
-    private BookRepository bookRepository;
-    private Long bookId;
-
-    @BeforeEach
-    void setUp() {
-        ProfileRepository profileRepository = new ProfileRepository();
-        bookRepository = new BookRepository();
-
-        Book book = bookRepository.save(new Book("Книга для профиля", 2021, null, null));
-        bookId = book.getId();
-
-        ProfileMapper mapper = new ProfileMapper(
-                new BookMapper(new AuthorMapper(), new LibraryMapper())
-        );
-
-        service = new ProfileService(profileRepository, bookRepository, mapper);
-    }
+    @Autowired
+    private BookService bookService;
+    @Autowired
+    private AuthorService authorService;
+    @Autowired
+    private LibraryService libraryService;
 
     @Test
-    void findAll_ReturnsNotEmptyList() {
-        List<ProfileRs> profiles = service.findAll();
-        assertFalse(profiles.isEmpty());
-    }
+    @Order(1)
+    void createAndGetTest() {
+        AuthorRs author = authorService.create(new AuthorRq("Иван", "Бунин", 1870));
+        LibraryRs library = libraryService.create(new LibraryRq("Библиотека", "Адрес"));
+        BookRs book = bookService.create(new BookRq("Книга", 1900, author.id(), library.id()));
 
-    @Test
-    void create_SavesAndReturnsProfile() {
-        ProfileRq rq = new ProfileRq();
-        rq.setName("Тестовый Профиль");
-        rq.setEmail("test@example.com");
-        rq.setBorrowedBookIds(Collections.singletonList(bookId));
-
+        ProfileRq rq = new ProfileRq("Читатель", "reader@mail.ru", List.of(book.id()));
         ProfileRs created = service.create(rq);
 
-        assertNotNull(created.getId());
-        assertEquals("Тестовый Профиль", created.getName());
-        assertFalse(created.getBorrowedBooks().isEmpty());
-        assertEquals(bookId, created.getBorrowedBooks().get(0).getId());
+        assertNotNull(created.id());
+        assertEquals("Читатель", created.name());
+        assertFalse(created.borrowedBooks().isEmpty());
+        assertEquals(book.id(), created.borrowedBooks().get(0).id());
     }
 
     @Test
-    void update_ChangesFields() {
-        ProfileRq rq = new ProfileRq();
-        rq.setName("Старый профиль");
-        rq.setEmail("old@example.com");
-        ProfileRs created = service.create(rq);
-
-        ProfileRq updateRq = new ProfileRq();
-        updateRq.setName("Новый профиль");
-        updateRq.setEmail("new@example.com");
-
-        ProfileRs updated = service.update(created.getId(), updateRq);
-        assertEquals("Новый профиль", updated.getName());
-        assertEquals("new@example.com", updated.getEmail());
+    @Order(2)
+    void getAllTest() {
+        assertFalse(service.getAll().isEmpty());
     }
 
     @Test
-    void delete_RemovesProfile() {
-        ProfileRq rq = new ProfileRq();
-        rq.setName("Удаляемый");
-        rq.setEmail("delete@example.com");
-        ProfileRs created = service.create(rq);
+    @Order(3)
+    void updateTest() {
+        ProfileRs created = service.getAll().get(0);
+        ProfileRq updateRq = new ProfileRq("Новый Читатель", "new@mail.ru", created.borrowedBooks().stream().map(BookRs::id).toList());
 
-        service.delete(created.getId());
-        assertThrows(RuntimeException.class, () -> service.findById(created.getId()));
+        ProfileRs updated = service.update(created.id(), updateRq);
+
+        assertEquals("Новый Читатель", updated.name());
+        assertEquals("new@mail.ru", updated.email());
+    }
+
+    @Test
+    @Order(4)
+    void deleteTest() {
+        ProfileRs created = service.getAll().get(0);
+        service.delete(created.id());
+
+        assertThrows(RuntimeException.class, () -> service.get(created.id()));
     }
 }

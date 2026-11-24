@@ -1,95 +1,73 @@
 package com.example.library.service;
 
+import com.example.library.dto.request.AuthorRq;
 import com.example.library.dto.request.BookRq;
+import com.example.library.dto.request.LibraryRq;
+import com.example.library.dto.response.AuthorRs;
 import com.example.library.dto.response.BookRs;
-import com.example.library.mapper.AuthorMapper;
-import com.example.library.mapper.BookMapper;
-import com.example.library.mapper.LibraryMapper;
-import com.example.library.model.Author;
-import com.example.library.model.Library;
-import com.example.library.repository.AuthorRepository;
-import com.example.library.repository.BookRepository;
-import com.example.library.repository.LibraryRepository;
-import org.junit.jupiter.api.BeforeEach;
+import com.example.library.dto.response.LibraryRs;
+import org.junit.jupiter.api.MethodOrderer;
+import org.junit.jupiter.api.Order;
 import org.junit.jupiter.api.Test;
-
-import java.util.List;
+import org.junit.jupiter.api.TestMethodOrder;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+@SpringBootTest
+@TestMethodOrder(MethodOrderer.OrderAnnotation.class)
 class BookServiceTest {
-    private BookService service;
-    private AuthorRepository authorRepository;
-    private LibraryRepository libraryRepository;
-    private Long authorId;
-    private Long libraryId;
 
-    @BeforeEach
-    void setUp() {
-        BookRepository bookRepository = new BookRepository();
-        authorRepository = new AuthorRepository();
-        libraryRepository = new LibraryRepository();
-        BookMapper mapper = new BookMapper(new AuthorMapper(), new LibraryMapper());
+    @Autowired
+    private BookService bookService;
+    @Autowired
+    private AuthorService authorService;
+    @Autowired
+    private LibraryService libraryService;
 
-        service = new BookService(bookRepository, authorRepository, libraryRepository, mapper);
+    @Test
+    @Order(1)
+    void createAndGetTest() {
+        AuthorRs author = authorService.create(new AuthorRq("Тест", "Автор", 1990));
+        LibraryRs library = libraryService.create(new LibraryRq("Тестовая", "Адрес"));
 
-        Author author = authorRepository.save(new Author("Тест", "Автор", 1990));
-        Library library = libraryRepository.save(new Library("Тестовая", "Адрес"));
-        authorId = author.getId();
-        libraryId = library.getId();
+        BookRq rq = new BookRq("Тестовая книга", 2020, author.id(), library.id());
+        BookRs created = bookService.create(rq);
+
+        assertNotNull(created.id());
+        assertEquals("Тестовая книга", created.title());
+        assertEquals(author.id(), created.author().id());
+
+        BookRs fetched = bookService.get(created.id());
+        assertEquals(created.id(), fetched.id());
+        assertEquals("Тестовая", fetched.library().name());
     }
 
     @Test
-    void findAll_ReturnsNotEmptyList() {
-        BookRq rq = createValidBookRq();
-        service.create(rq);
-
-        List<BookRs> books = service.findAll();
-        assertFalse(books.isEmpty());
+    @Order(2)
+    void getAllTest() {
+        assertFalse(bookService.getAll().isEmpty());
     }
 
     @Test
-    void create_SavesAndReturnsBook() {
-        BookRq rq = createValidBookRq();
-        BookRs created = service.create(rq);
+    @Order(3)
+    void updateTest() {
+        BookRs created = bookService.getAll().get(0);
+        BookRq updateRq = new BookRq("Обновлённая книга", 2024, created.author().id(), created.library().id());
 
-        assertNotNull(created.getId());
-        assertEquals("Тестовая книга", created.getTitle());
-        assertEquals(authorId, created.getAuthor().getId());
-        assertEquals(libraryId, created.getLibrary().getId());
+        BookRs updated = bookService.update(created.id(), updateRq);
+
+        assertEquals("Обновлённая книга", updated.title());
+        assertEquals(2024, updated.year());
     }
 
     @Test
-    void update_ChangesFields() {
-        BookRq rq = createValidBookRq();
-        BookRs created = service.create(rq);
+    @Order(4)
+    void deleteTest() {
+        BookRs created = bookService.getAll().get(0);
+        bookService.delete(created.id());
 
-        BookRq updateRq = new BookRq();
-        updateRq.setTitle("Обновлённая книга");
-        updateRq.setYear(2024);
-        updateRq.setAuthorId(authorId);
-        updateRq.setLibraryId(libraryId);
-
-        BookRs updated = service.update(created.getId(), updateRq);
-        assertEquals("Обновлённая книга", updated.getTitle());
-        assertEquals(2024, updated.getYear());
-    }
-
-    @Test
-    void delete_RemovesBook() {
-        BookRq rq = createValidBookRq();
-        BookRs created = service.create(rq);
-
-        service.delete(created.getId());
-        assertThrows(RuntimeException.class, () -> service.findById(created.getId()));
-    }
-
-    private BookRq createValidBookRq() {
-        BookRq rq = new BookRq();
-        rq.setTitle("Тестовая книга");
-        rq.setYear(2020);
-        rq.setAuthorId(authorId);
-        rq.setLibraryId(libraryId);
-        return rq;
+        assertThrows(RuntimeException.class, () -> bookService.get(created.id()));
     }
 }

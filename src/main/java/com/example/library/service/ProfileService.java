@@ -2,64 +2,65 @@ package com.example.library.service;
 
 import com.example.library.dto.request.ProfileRq;
 import com.example.library.dto.response.ProfileRs;
-import com.example.library.mapper.ProfileMapper;
 import com.example.library.model.Book;
 import com.example.library.model.Profile;
 import com.example.library.repository.BookRepository;
 import com.example.library.repository.ProfileRepository;
+import jakarta.transaction.Transactional;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
-import java.util.stream.Collectors;
 
 @Service
+@Transactional
 public class ProfileService {
     private final ProfileRepository profileRepository;
     private final BookRepository bookRepository;
-    private final ProfileMapper mapper;
 
-    public ProfileService(ProfileRepository profileRepository, BookRepository bookRepository, ProfileMapper mapper) {
+    public ProfileService(ProfileRepository profileRepository, BookRepository bookRepository) {
         this.profileRepository = profileRepository;
         this.bookRepository = bookRepository;
-        this.mapper = mapper;
     }
 
-    public List<ProfileRs> findAll() {
-        return mapper.toRsList(profileRepository.findAll());
+    public List<ProfileRs> getAll() {
+        return ProfileRs.fromList(profileRepository.findAll());
     }
 
-    public ProfileRs findById(Long id) {
+    public ProfileRs get(Long id) {
         Profile profile = profileRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Профиль не найден!!!"));
-        return mapper.toRs(profile);
+        return ProfileRs.from(profile);
     }
 
     public ProfileRs create(ProfileRq rq) {
-        Profile profile = mapper.toEntity(rq);
-        if (rq.getBorrowedBookIds() != null) {
-            List<Book> books = rq.getBorrowedBookIds().stream()
-                    .map(bookId -> bookRepository.findById(bookId)
-                            .orElseThrow(() -> new RuntimeException("Книга не найдена: " + bookId + "!!!")))
-                    .collect(Collectors.toList());
-            profile.setBorrowedBooks(books);
+        Profile profile = new Profile(rq.name(), rq.email());
+
+        if (rq.borrowedBookIds() != null) {
+            for (Long bookId : rq.borrowedBookIds()) {
+                Book book = bookRepository.findById(bookId)
+                        .orElseThrow(() -> new RuntimeException("Книга не найдена: " + bookId));
+                profile.addBook(book);
+            }
         }
-        return mapper.toRs(profileRepository.save(profile));
+        return ProfileRs.from(profileRepository.save(profile));
     }
 
     public ProfileRs update(Long id, ProfileRq rq) {
         Profile profile = profileRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Профиль не найден!!!"));
-        profile.setName(rq.getName());
-        profile.setEmail(rq.getEmail());
 
-        if (rq.getBorrowedBookIds() != null) {
-            List<Book> books = rq.getBorrowedBookIds().stream()
-                    .map(bookId -> bookRepository.findById(bookId)
-                            .orElseThrow(() -> new RuntimeException("Книга не найдена: " + bookId + "!!!")))
-                    .collect(Collectors.toList());
-            profile.setBorrowedBooks(books);
+        profile.setName(rq.name());
+        profile.setEmail(rq.email());
+
+        if (rq.borrowedBookIds() != null) {
+            profile.getBorrowedBooks().clear();
+            for (Long bookId : rq.borrowedBookIds()) {
+                Book book = bookRepository.findById(bookId)
+                        .orElseThrow(() -> new RuntimeException("Книга не найдена: " + bookId));
+                profile.addBook(book);
+            }
         }
-        return mapper.toRs(profileRepository.save(profile));
+        return ProfileRs.from(profileRepository.save(profile));
     }
 
     public void delete(Long id) {
