@@ -1,5 +1,7 @@
 package com.example.library.controller;
 
+import com.example.library.api.PageHelper;
+import com.example.library.api.PageRs;
 import com.example.library.dto.request.BookRq;
 import com.example.library.dto.response.BookRs;
 import com.example.library.dto.response.LibraryStatsRs;
@@ -7,6 +9,7 @@ import com.example.library.service.BookService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.Min;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -24,9 +27,11 @@ public class BookController {
     }
 
     @GetMapping
-    @Operation(summary = "Получить все книги.")
-    public List<BookRs> getAll() {
-        return service.getAll();
+    @Operation(summary = "Получить все книги с пагинацией.")
+    public PageRs<BookRs> getAll(
+            @RequestParam(defaultValue = "1") @Min(1) int page,
+            @RequestParam(defaultValue = "10") @Min(1) int size) {
+        return service.getAll(PageHelper.toPageable(page, size));
     }
 
     @GetMapping("/{id}")

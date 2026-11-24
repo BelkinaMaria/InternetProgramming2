@@ -1,16 +1,17 @@
 package com.example.library.controller;
 
+import com.example.library.api.PageHelper;
+import com.example.library.api.PageRs;
 import com.example.library.dto.request.ProfileRq;
 import com.example.library.dto.response.ProfileRs;
 import com.example.library.service.ProfileService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.Min;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-
-import java.util.List;
 
 @RestController
 @RequestMapping("/api/profile")
@@ -23,9 +24,11 @@ public class ProfileController {
     }
 
     @GetMapping
-    @Operation(summary = "Получить все профили.")
-    public List<ProfileRs> getAll() {
-        return service.getAll();
+    @Operation(summary = "Получить все профили с пагинацией.")
+    public PageRs<ProfileRs> getAll(
+            @RequestParam(defaultValue = "1") @Min(1) int page,
+            @RequestParam(defaultValue = "10") @Min(1) int size) {
+        return service.getAll(PageHelper.toPageable(page, size));
     }
 
     @GetMapping("/{id}")

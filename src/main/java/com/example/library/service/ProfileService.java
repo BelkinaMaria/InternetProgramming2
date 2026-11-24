@@ -1,5 +1,6 @@
 package com.example.library.service;
 
+import com.example.library.api.PageRs;
 import com.example.library.dto.request.ProfileRq;
 import com.example.library.dto.response.ProfileRs;
 import com.example.library.model.Book;
@@ -7,6 +8,7 @@ import com.example.library.model.Profile;
 import com.example.library.repository.BookRepository;
 import com.example.library.repository.ProfileRepository;
 import jakarta.transaction.Transactional;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -26,6 +28,10 @@ public class ProfileService {
         return ProfileRs.fromList(profileRepository.findAll());
     }
 
+    public PageRs<ProfileRs> getAll(Pageable pageable) {
+        return PageRs.from(profileRepository.findAll(pageable), ProfileRs::from);
+    }
+
     public ProfileRs get(Long id) {
         Profile profile = profileRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Профиль не найден!!!"));
@@ -34,7 +40,6 @@ public class ProfileService {
 
     public ProfileRs create(ProfileRq rq) {
         Profile profile = new Profile(rq.name(), rq.email());
-
         if (rq.borrowedBookIds() != null) {
             for (Long bookId : rq.borrowedBookIds()) {
                 Book book = bookRepository.findById(bookId)

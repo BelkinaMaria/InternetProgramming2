@@ -1,10 +1,12 @@
 package com.example.library.service;
 
+import com.example.library.api.PageRs;
 import com.example.library.dto.request.LibraryRq;
 import com.example.library.dto.response.LibraryRs;
 import com.example.library.model.Library;
 import com.example.library.repository.LibraryRepository;
 import jakarta.transaction.Transactional;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -20,6 +22,10 @@ public class LibraryService {
 
     public List<LibraryRs> getAll() {
         return LibraryRs.fromList(repository.findAll());
+    }
+
+    public PageRs<LibraryRs> getAll(Pageable pageable) {
+        return PageRs.from(repository.findAll(pageable), LibraryRs::from);
     }
 
     public LibraryRs get(Long id) {

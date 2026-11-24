@@ -1,0 +1,33 @@
+apply plugin: "com.github.node-gradle.node"
+
+ext {
+    frontDir = file("${project.projectDir}/../frontend")
+    if (!frontDir.exists()) {
+        throw new GradleException("Frontend app directory is not exists: " + frontDir)
+    }
+}
+
+node {
+    version = "22.17.1"
+    npmVersion = "10.9.2"
+    download = true
+}
+
+tasks.register("frontDepsInstall", NpmTask) {
+    group = "front"
+    workingDir = frontDir
+    args = ["install"]
+}
+
+tasks.register("frontBuild", NpmTask) {
+    group = "front"
+    workingDir = frontDir
+    dependsOn frontDepsInstall
+    args = ["run", "build"]
+}
+
+if (frontDir.exists()) {
+    tasks.processResources {
+        finalizedBy("frontBuild")
+    }
+}
