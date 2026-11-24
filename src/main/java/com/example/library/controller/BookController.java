@@ -1,92 +1,55 @@
 package com.example.library.controller;
 
-import com.example.library.dto.BookDto;
+import com.example.library.dto.request.BookRq;
+import com.example.library.dto.response.BookRs;
+import com.example.library.service.BookService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
-import java.util.concurrent.atomic.AtomicLong;
 
-/**
- * REST-контроллер для сущности "книга".
- */
 @RestController
 @RequestMapping("/api/books")
-@Tag(name = "Books", description = "CRUD-операции над книгами.")
+@Tag(name = "Книги", description = "Управление книгами.")
 public class BookController {
+    private final BookService service;
 
-    // Коллекция хранится в памяти приложения (подойдёт ArrayList/LinkedList/и т.д.)
-    private final List<BookDto> books = new ArrayList<>();
-    private final AtomicLong idGenerator = new AtomicLong();
-
-    public BookController() {
-        books.addAll(Arrays.asList(
-                new BookDto(nextId(), "Повелитель мух", 1L, Arrays.asList(1L, 2L), true,
-                        "/imgs/lord-of-the-flies.jpeg",
-                        "В результате авиакатастрофы группа детей оказывается на необитаемом острове.",
-                        "аллегорический роман, антиутопия, приключения", false, "Русский", 320),
-                new BookDto(nextId(), "Преступление и наказание", 2L, Arrays.asList(1L, 2L, 3L), true,
-                        "/imgs/crime-and-punishment.jpg",
-                        "Психологический роман о студенте Родионе Раскольникове, совершившем убийство старухи-процентщицы.",
-                        "психологический роман, философская проза", true, "Русский", 672),
-                new BookDto(nextId(), "Гранатовый браслет", 3L, Arrays.asList(1L), false,
-                        "/imgs/the-garnet-bracelet.jpg",
-                        "Повесть о безответной любви мелкого чиновника к замужней княгине.",
-                        "повесть, любовная проза", false, "Русский", null)
-        ));
+    public BookController(BookService service) {
+        this.service = service;
     }
 
-    private long nextId() {
-        return idGenerator.incrementAndGet();
-    }
-
-    @Operation(summary = "Получить список всех книг.")
     @GetMapping
-    public List<BookDto> getAll() {
-        return books;
+    @Operation(summary = "Получить все книги.")
+    public List<BookRs> getAll() {
+        return service.findAll();
     }
 
-    @Operation(summary = "Получить книгу по id.")
     @GetMapping("/{id}")
-    public BookDto getById(@PathVariable Long id) {
-        return findOrThrow(id);
+    @Operation(summary = "Получить книгу по id.")
+    public BookRs getById(@PathVariable Long id) {
+        return service.findById(id);
     }
 
-    @Operation(summary = "Добавить новую книгу.")
-    @ResponseStatus(HttpStatus.CREATED)
     @PostMapping
-    public BookDto create(@Valid @RequestBody BookDto bookDto) {
-        bookDto.setId(nextId());
-        books.add(bookDto);
-        return bookDto;
+    @Operation(summary = "Создать книгу.")
+    public ResponseEntity<BookRs> create(@Valid @RequestBody BookRq rq) {
+        return new ResponseEntity<>(service.create(rq), HttpStatus.CREATED);
     }
 
-    @Operation(summary = "Обновить книгу по id.")
     @PutMapping("/{id}")
-    public BookDto update(@PathVariable Long id, @Valid @RequestBody BookDto bookDto) {
-        BookDto existing = findOrThrow(id);
-        int index = books.indexOf(existing);
-        bookDto.setId(id);
-        books.set(index, bookDto);
-        return bookDto;
+    @Operation(summary = "Обновить книгу.")
+    public BookRs update(@PathVariable Long id, @Valid @RequestBody BookRq rq) {
+        return service.update(id, rq);
     }
 
-    @Operation(summary = "Удалить книгу по id.")
     @DeleteMapping("/{id}")
+    @Operation(summary = "Удалить книгу.")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
     public void delete(@PathVariable Long id) {
-        BookDto existing = findOrThrow(id);
-        books.remove(existing);
-    }
-
-    private BookDto findOrThrow(Long id) {
-        return books.stream()
-                .filter(book -> book.getId().equals(id))
-                .findFirst()
-                .orElseThrow(() -> new ResourceNotFoundException("Книга с id=" + id + " не найдена!!!"));
+        service.delete(id);
     }
 }

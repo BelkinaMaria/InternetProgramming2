@@ -5,7 +5,7 @@ import org.springframework.web.servlet.config.annotation.CorsRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
 /**
- * Разрешает запросы с dev-сервера Vite (React-приложение com.example.library-lab-ip),
+ * Разрешает запросы с dev-сервера Vite (React-приложение library-lab-ip),
  * который по умолчанию работает на http://localhost:5173.
  */
 @Configuration

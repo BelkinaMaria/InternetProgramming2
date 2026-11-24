@@ -1,7 +1,5 @@
 package com.example.library.dto;
 
-import java.util.List;
-
 /**
  * DTO профиля пользователя.
  */
@@ -14,13 +12,12 @@ public class ProfileDto {
     private String email;
     private int booksCount;
     private String avatar;
-    private List<BorrowedBookDto> borrowedBooks;
 
     public ProfileDto() {
     }
 
     public ProfileDto(Long id, String firstName, String lastName, String phone, String email,
-                       int booksCount, String avatar, List<BorrowedBookDto> borrowedBooks) {
+                       int booksCount, String avatar) {
         this.id = id;
         this.firstName = firstName;
         this.lastName = lastName;
@@ -28,7 +25,6 @@ public class ProfileDto {
         this.email = email;
         this.booksCount = booksCount;
         this.avatar = avatar;
-        this.borrowedBooks = borrowedBooks;
     }
 
     public Long getId() {
@@ -87,11 +83,4 @@ public class ProfileDto {
         this.avatar = avatar;
     }
 
-    public List<BorrowedBookDto> getBorrowedBooks() {
-        return borrowedBooks;
-    }
-
-    public void setBorrowedBooks(List<BorrowedBookDto> borrowedBooks) {
-        this.borrowedBooks = borrowedBooks;
-    }
 }
