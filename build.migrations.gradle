@@ -4,7 +4,8 @@ liquibase {
     activities {
         // H2 (dev).
         dev {
-            changeLogFile "src/main/resources/db/master.yml"
+            changelogFile 'db/master.yml'
+            searchPath 'src/main/resources'
             url "jdbc:h2:file:./data"
             username "sa"
             password "sa"
@@ -13,7 +14,8 @@ liquibase {
         }
         // PostgreSQL (prod).
         prod {
-            changeLogFile "src/main/resources/db/master.yml"
+            changelogFile 'db/master.yml'
+            searchPath 'src/main/resources'
             url "jdbc:postgresql://localhost:5445/library"
             username "postgres"
             password "postgres"

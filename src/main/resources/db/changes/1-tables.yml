@@ -1,4 +1,5 @@
 databaseChangeLog:
+  - logicalFilePath: db/changes/1-tables.yml
   - changeSet:
       id: create-tables
       author: student
