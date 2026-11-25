@@ -2,21 +2,33 @@ apply plugin: "org.liquibase.gradle"
 
 liquibase {
     activities {
-        main {
-            changelogFile "db/master.yml"
+        // H2 (dev).
+        dev {
+            changeLogFile "src/main/resources/db/master.yml"
             url "jdbc:h2:file:./data"
             username "sa"
             password "sa"
             referenceUrl "hibernate:spring:com.example.library.model?dialect=org.hibernate.dialect.H2Dialect"
             logLevel "warn"
         }
+        // PostgreSQL (prod).
+        prod {
+            changeLogFile "src/main/resources/db/master.yml"
+            url "jdbc:postgresql://localhost:5445/library"
+            username "postgres"
+            password "postgres"
+            referenceUrl "hibernate:spring:com.example.library.model?dialect=org.hibernate.dialect.PostgreSQLDialect"
+            logLevel "warn"
+        }
     }
+    runList = project.findProperty("runList") ?: "dev"
 }
+
 update.dependsOn processResources
 
 dependencies {
-    liquibaseRuntime "org.liquibase.ext:liquibase-hibernate6:4.29.2"
-    liquibaseRuntime "info.picocli:picocli:4.7.6"
-    liquibaseRuntime sourceSets.main.runtimeClasspath
-    liquibaseRuntime sourceSets.main.output
+    liquibaseRuntime("org.liquibase.ext:liquibase-hibernate6:4.29.2")
+    liquibaseRuntime("info.picocli:picocli:4.7.6")
+    liquibaseRuntime(sourceSets["main"].runtimeClasspath)
+    liquibaseRuntime(sourceSets["main"].output)
 }
